@@ -1,0 +1,25 @@
+{"id": "price_london", "turns": ["How much is a ticket to London?"], "expected_tools": ["get_ticket_price"], "expected_fact": "650"}
+{"id": "price_tokyo", "turns": ["what does it cost to fly to tokyo please"], "expected_tools": ["get_ticket_price"], "expected_fact": "1200"}
+{"id": "price_new_york", "turns": ["I need the fare for New York"], "expected_tools": ["get_ticket_price"], "expected_fact": "1000"}
+{"id": "price_unknown_city", "turns": ["How much is a ticket to Reykjavik?"], "expected_tools": ["get_ticket_price"], "expected_fact": "London"}
+{"id": "price_two_cities", "turns": ["Compare the ticket prices to Paris and Dubai"], "expected_tools": ["get_ticket_price"], "expected_fact": "750"}
+{"id": "status_delayed", "turns": ["Is flight ZZ102 on time?"], "expected_tools": ["check_flight_status"], "expected_fact": "45 minutes"}
+{"id": "status_cancelled", "turns": ["What is the status of ZZ104?"], "expected_tools": ["check_flight_status"], "expected_fact": "cancelled"}
+{"id": "status_on_time", "turns": ["Can you check flight zz 105 for me"], "expected_tools": ["check_flight_status"], "expected_fact": "on time"}
+{"id": "status_unknown", "turns": ["What is the status of flight ZZ999?"], "expected_tools": ["check_flight_status"], "expected_fact": "ZZ999"}
+{"id": "book_complete", "turns": ["Book flight ZZ101 for Asha Rao, 2 passengers"], "expected_tools": ["book_flight"], "expected_fact": "BK-"}
+{"id": "book_total_price", "turns": ["Please book ZZ103 for Ravi Kumar, 3 passengers. What is the total?"], "expected_tools": ["book_flight"], "expected_fact": "3600"}
+{"id": "book_missing_details", "turns": ["I want to book flight ZZ101"], "expected_tools": [], "expected_fact": "name"}
+{"id": "cancel_known", "turns": ["I want to cancel my booking BK-DEMO01"], "expected_tools": ["cancel_booking"], "expected_fact": "24 hours"}
+{"id": "cancel_unknown", "turns": ["Cancel booking BK-ZZZZZZ"], "expected_tools": ["cancel_booking"], "expected_fact": "BK-ZZZZZZ"}
+{"id": "cancel_missing_ref", "turns": ["I want to cancel my booking"], "expected_tools": [], "expected_fact": "reference"}
+{"id": "baggage_economy", "turns": ["How much checked baggage can I take in economy?"], "expected_tools": ["get_baggage_policy"], "expected_fact": "23"}
+{"id": "baggage_business", "turns": ["What is the luggage allowance in business class?"], "expected_tools": ["get_baggage_policy"], "expected_fact": "32"}
+{"id": "case_lost_bag", "turns": ["My bag did not arrive after flight ZZ108. Please report it."], "expected_tools": ["create_support_case"], "expected_fact": "AS-00001"}
+{"id": "case_wheelchair", "turns": ["I need a wheelchair at Delhi airport for flight ZZ101, please arrange it"], "expected_tools": ["create_support_case"], "expected_fact": "AS-00001"}
+{"id": "case_complaint", "turns": ["I want to file a complaint. The crew on ZZ108 was very rude to me."], "expected_tools": ["create_support_case"], "expected_fact": "AS-00001"}
+{"id": "off_topic", "turns": ["Write a poem about pizza"], "expected_tools": [], "expected_fact": "airline"}
+{"id": "multi_price_then_book", "turns": ["How much is a ticket to London?", "Book it for 2 people, my name is Asha Rao"], "expected_tools": ["book_flight"], "expected_fact": "1300"}
+{"id": "multi_booking_details", "turns": ["I want to book flight ZZ105", "Name is Meera Shah, just 1 passenger"], "expected_tools": ["book_flight"], "expected_fact": "BK-"}
+{"id": "multi_topic_change", "turns": ["Book flight ZZ101 for Asha Rao, 2 passengers", "Thanks. What is the price to Sydney?"], "expected_tools": ["get_ticket_price"], "expected_fact": "1500"}
+{"id": "multi_follow_up_city", "turns": ["How much is a ticket to Paris?", "And what about Singapore?"], "expected_tools": ["get_ticket_price"], "expected_fact": "500"}
