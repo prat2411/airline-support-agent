@@ -4,7 +4,7 @@
 
 An AI customer support agent for a demo airline. You chat with it in plain English, and it looks up fares, checks flights, makes and cancels bookings, explains baggage rules and opens support cases. It remembers the conversation, so follow-ups like "book it for 2 people" work.
 
-**Live demo:** coming soon
+**Live demo:** https://airline-support-agent.streamlit.app/
 
 <!-- Screenshot: save one as docs/screenshot.png, then replace this line with ![Screenshot](docs/screenshot.png) -->
 
