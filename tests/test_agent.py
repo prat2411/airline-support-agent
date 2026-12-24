@@ -1,5 +1,3 @@
-"""The agent loop with a fake Groq client: no API key and no internet needed."""
-
 import copy
 from types import SimpleNamespace
 
@@ -15,7 +13,6 @@ def text_reply(text):
 
 
 def tool_reply(*calls):
-    """Build a model reply with one or more (tool name, JSON arguments) calls."""
     return SimpleNamespace(
         content=None,
         tool_calls=[
@@ -32,8 +29,6 @@ def api_error(error_class, status, headers=None):
 
 
 class FakeGroq:
-    """Returns the given replies in order and remembers the messages it received."""
-
     def __init__(self, *replies):
         self.replies = list(replies)
         self.requests = []
@@ -49,7 +44,6 @@ class FakeGroq:
 
 @pytest.fixture
 def waits(monkeypatch):
-    """Record the waiting times instead of really sleeping."""
     recorded = []
     monkeypatch.setattr(agent.time, "sleep", recorded.append)
     return recorded
@@ -72,7 +66,6 @@ def test_two_tool_calls_in_one_reply():
 
     assert result["tools_used"] == ["get_ticket_price", "check_flight_status"]
     second_request = client.requests[1]
-    # The assistant message appears once, followed by one result per tool call.
     assert [m["role"] for m in second_request] == ["system", "user", "assistant", "tool", "tool"]
     assert [m["tool_call_id"] for m in second_request[3:]] == ["call_0", "call_1"]
     assert "$650" in second_request[3]["content"]
@@ -123,7 +116,7 @@ def test_history_is_trimmed_to_last_turns():
     agent.run_agent("new question", history, client)
 
     sent = client.requests[0]
-    assert len(sent) == 1 + 2 * agent.MAX_TURNS + 1  # system + 10 turns + new message
+    assert len(sent) == 1 + 2 * agent.MAX_TURNS + 1
     assert sent[1] == {"role": "user", "content": "question 5"}
     assert sent[-2] == {"role": "assistant", "content": "answer 14"}
     assert sent[-1]["content"] == "new question"

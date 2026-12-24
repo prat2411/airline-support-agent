@@ -1,5 +1,3 @@
-"""Each tool: found, not found and bad input."""
-
 import re
 
 import pytest
@@ -44,7 +42,7 @@ def test_book_flight_saves_booking():
     row = read_one("SELECT * FROM bookings WHERE booking_ref = ?", booking_ref)
     assert (row["name"], row["flight_no"], row["passengers"]) == ("Asha Rao", "ZZ101", 2)
     assert row["status"] == "Confirmed"
-    assert "$1300" in answer  # 2 x 650
+    assert "$1300" in answer
 
 
 @pytest.mark.parametrize(

@@ -1,11 +1,3 @@
-"""Run the test conversations against the real Groq API and save the scores.
-
-Usage: python -m eval.run_eval
-
-The free tier has a small daily limit, so finished cases are saved in a progress
-file. If the limit is reached, run the same command later and it continues.
-"""
-
 import json
 import tempfile
 import time
@@ -19,7 +11,7 @@ FOLDER = Path(__file__).parent
 CASES_FILE = FOLDER / "cases.jsonl"
 PROGRESS_FILE = FOLDER / "progress.cache.jsonl"
 RESULTS_FILE = FOLDER / "results.md"
-SLEEP_SECONDS = 15  # free tier: about 10 requests and 8,000 tokens per minute
+SLEEP_SECONDS = 15
 
 
 def load_cases():
@@ -28,15 +20,13 @@ def load_cases():
 
 
 def has_fact(answer, fact):
-    """Check the answer, ignoring letter case, "1,200" vs "1200" and special spaces/hyphens."""
     text = answer.lower().replace(",", "").replace("\u2011", "-")
     text = " ".join(text.split())
     return fact.lower() in text
 
 
 def run_case(case):
-    """Play one conversation. Returns None if the API stopped answering."""
-    db.DB_PATH.unlink(missing_ok=True)  # every case starts with a fresh database
+    db.DB_PATH.unlink(missing_ok=True)
     db.init_db()
     history, retries, seconds = [], 0, []
     for message in case["turns"]:
@@ -50,7 +40,6 @@ def run_case(case):
         history.append({"role": "user", "content": message})
         history.append({"role": "assistant", "content": result["answer"]})
         time.sleep(SLEEP_SECONDS)
-    # Only the last turn is scored; earlier turns are there to build up the memory.
     return {
         "id": case["id"],
         "tools_used": result["tools_used"],
@@ -110,7 +99,7 @@ def main():
     done = {row["id"] for row in rows}
 
     with tempfile.TemporaryDirectory() as folder:
-        db.DB_PATH = Path(folder) / "eval.db"  # never touch the real demo database
+        db.DB_PATH = Path(folder) / "eval.db"
         for case in load_cases():
             if case["id"] in done:
                 continue
@@ -124,7 +113,7 @@ def main():
             print(f"{case['id']}: tools {row['tools_ok']}, fact {row['fact_ok']}")
 
     write_report(rows, model)
-    PROGRESS_FILE.unlink()  # finished, so the next run starts from the beginning
+    PROGRESS_FILE.unlink()
 
 
 if __name__ == "__main__":

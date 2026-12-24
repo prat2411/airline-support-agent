@@ -1,5 +1,3 @@
-"""Streamlit chat UI for the airline support agent."""
-
 import streamlit as st
 
 from agent import get_setting, run_agent
@@ -16,14 +14,13 @@ EXAMPLES = [
 st.set_page_config(page_title="Airline Support Agent", page_icon="✈️")
 
 
-@st.cache_resource  # runs once per app start, not on every click
+@st.cache_resource
 def setup_database():
     init_db()
 
 
 def show_message(message):
     with st.chat_message(message["role"]):
-        # Streamlit treats text between two $ signs as maths, so escape them.
         st.markdown(message["content"].replace("$", "\\$"))
         if message.get("tools_used"):
             st.caption("Tools used: " + ", ".join(message["tools_used"]))

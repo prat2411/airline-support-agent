@@ -1,5 +1,3 @@
-"""Checks the eval cases and scoring rules without calling the API."""
-
 from eval.run_eval import has_fact, load_cases
 from tools import TOOL_REGISTRY
 

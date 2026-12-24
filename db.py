@@ -1,11 +1,8 @@
-"""SQLite database: connection, tables and demo data (all of it is fake)."""
-
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
-# Tests and the eval script change this to a temporary file.
 DB_PATH = Path(__file__).parent / "airline.db"
 
 TABLES = """
@@ -36,7 +33,6 @@ CREATE TABLE IF NOT EXISTS support_cases (
 );
 """
 
-# Price in US dollars for one passenger.
 FARES = [
     ("London", 650),
     ("Paris", 750),
@@ -48,7 +44,6 @@ FARES = [
     ("Mumbai", 90),
 ]
 
-# flight_no, origin, destination, days from today, status
 FLIGHTS = [
     ("ZZ101", "Delhi", "London", 3, "On time"),
     ("ZZ102", "Delhi", "Paris", 2, "Delayed by 45 minutes"),
@@ -68,13 +63,8 @@ BOOKINGS = [
 
 @contextmanager
 def connect():
-    """Open a connection, commit if all went well, and always close it.
-
-    "with sqlite3.connect(...)" only commits, it does not close the connection,
-    so this small helper does both.
-    """
     connection = sqlite3.connect(DB_PATH)
-    connection.row_factory = sqlite3.Row  # lets us write row["price"]
+    connection.row_factory = sqlite3.Row
     try:
         with connection:
             yield connection
@@ -83,7 +73,6 @@ def connect():
 
 
 def init_db():
-    """Create the tables and add the demo data. Safe to run more than once."""
     today = date.today()
     flights = [
         (flight_no, origin, destination, (today + timedelta(days=days)).isoformat(), status)
@@ -92,8 +81,5 @@ def init_db():
     with connect() as connection:
         connection.executescript(TABLES)
         connection.executemany("INSERT OR IGNORE INTO fares VALUES (?, ?)", FARES)
-        # REPLACE (not IGNORE) so the flight dates move forward on every start
-        # and the demo never shows old flights.
         connection.executemany("INSERT OR REPLACE INTO flights VALUES (?, ?, ?, ?, ?)", flights)
-        # IGNORE keeps bookings that were changed since the last start.
         connection.executemany("INSERT OR IGNORE INTO bookings VALUES (?, ?, ?, ?, ?)", BOOKINGS)

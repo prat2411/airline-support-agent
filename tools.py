@@ -1,9 +1,3 @@
-"""The 6 tools the agent can use, plus the JSON schemas that describe them to the model.
-
-Every tool returns a plain sentence. Bad input and "not found" also return a
-sentence instead of raising an error, so the model can explain it to the customer.
-"""
-
 import secrets
 from datetime import datetime, timezone
 
@@ -26,12 +20,10 @@ CASE_TYPES = ["refund", "complaint", "lost_baggage", "accessibility"]
 
 
 def get_ticket_price(destination_city):
-    """Return the fare to a city and the flights that go there."""
     city = str(destination_city).strip()
     if not city:
         return "Please provide a destination city."
     with connect() as connection:
-        # COLLATE NOCASE makes "london" match "London".
         fare = connection.execute(
             "SELECT city, price FROM fares WHERE city = ? COLLATE NOCASE", (city,)
         ).fetchone()
@@ -42,7 +34,6 @@ def get_ticket_price(destination_city):
     if fare is None:
         available = ", ".join(row["city"] for row in all_cities)
         return f"No fare found for {city}. We fly to: {available}."
-    # Listing the flights here lets a customer continue with "book it".
     flight_text = "; ".join(
         f"{row['flight_no']} from {row['origin']} on {row['date']} ({row['status']})"
         for row in flights
@@ -51,7 +42,6 @@ def get_ticket_price(destination_city):
 
 
 def check_flight_status(flight_no):
-    """Return the route, date and status of a flight."""
     flight = _find_flight(flight_no)
     if flight is None:
         return f"No flight found with number {flight_no}."
@@ -62,7 +52,6 @@ def check_flight_status(flight_no):
 
 
 def book_flight(name, flight_no, passengers):
-    """Save a booking and return its reference."""
     name = str(name).strip()
     if not name:
         return "Please provide the passenger name."
@@ -78,7 +67,6 @@ def book_flight(name, flight_no, passengers):
     if flight["status"] in ("Cancelled", "Departed"):
         return f"Flight {flight['flight_no']} cannot be booked. Its status is: {flight['status']}."
 
-    # Random, not 1, 2, 3..., so nobody can guess and cancel another person's booking.
     booking_ref = f"BK-{secrets.token_hex(3).upper()}"
     with connect() as connection:
         fare = connection.execute(
@@ -88,7 +76,6 @@ def book_flight(name, flight_no, passengers):
             "INSERT INTO bookings VALUES (?, ?, ?, ?, 'Confirmed')",
             (booking_ref, name, flight["flight_no"], passengers),
         )
-    # The total is calculated here because models can make mistakes in arithmetic.
     return (
         f"Booking confirmed. Reference: {booking_ref}. {name}, flight {flight['flight_no']} "
         f"from {flight['origin']} to {flight['destination']} on {flight['date']}, "
@@ -97,7 +84,6 @@ def book_flight(name, flight_no, passengers):
 
 
 def cancel_booking(booking_ref):
-    """Mark a booking as cancelled and explain the refund rule."""
     booking_ref = str(booking_ref).strip().upper()
     with connect() as connection:
         booking = connection.execute(
@@ -114,7 +100,6 @@ def cancel_booking(booking_ref):
 
 
 def get_baggage_policy(cabin_class):
-    """Return the baggage allowance for a cabin class."""
     cabin = str(cabin_class).strip().lower().replace("_", " ")
     if cabin not in BAGGAGE_POLICY:
         return f"Unknown cabin class. Choose one of: {', '.join(BAGGAGE_POLICY)}."
@@ -122,7 +107,6 @@ def get_baggage_policy(cabin_class):
 
 
 def create_support_case(case_type, summary):
-    """Save a support case and return its reference."""
     case_type = str(case_type).strip().lower().replace(" ", "_")
     summary = str(summary).strip()
     if case_type not in CASE_TYPES:
@@ -135,7 +119,6 @@ def create_support_case(case_type, summary):
             "INSERT INTO support_cases (type, summary, created_at) VALUES (?, ?, ?)",
             (case_type, summary, created_at),
         )
-        # The reference comes from the row id, so it is unique and never changes.
         case_ref = f"AS-{cursor.lastrowid:05d}"
         connection.execute(
             "UPDATE support_cases SET case_ref = ? WHERE id = ?", (case_ref, cursor.lastrowid)
@@ -144,7 +127,6 @@ def create_support_case(case_type, summary):
 
 
 def _find_flight(flight_no):
-    """Find a flight, accepting input like "zz 101"."""
     flight_no = str(flight_no).replace(" ", "").upper()
     with connect() as connection:
         return connection.execute(
@@ -163,7 +145,6 @@ TOOL_REGISTRY = {
 
 
 def _schema(name, description, properties):
-    """Build one tool schema in the format Groq expects. All parameters are required."""
     return {
         "type": "function",
         "function": {

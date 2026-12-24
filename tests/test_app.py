@@ -1,5 +1,3 @@
-"""The Streamlit page, run without a browser."""
-
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -8,7 +6,6 @@ import agent
 
 @pytest.fixture
 def fake_agent(monkeypatch):
-    """Replace the real agent and record the history it receives."""
     calls = []
 
     def fake_run_agent(message, history):

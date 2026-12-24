@@ -1,14 +1,10 @@
-# Secrets
 .env
 .streamlit/secrets.toml
 
-# Database (created and seeded at startup)
 *.db
 
-# Python
 __pycache__/
 .venv/
 .pytest_cache/
 
-# Eval progress file (eval/results.md is committed)
 eval/*.cache.jsonl
